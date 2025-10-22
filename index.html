@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>منظم يومي مبدع</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cairo&display=swap');
+  body {
+    font-family: 'Cairo', sans-serif;
+    background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 99%, #fad0c4 100%);
+    color: #222;
+    margin: 0;
+    padding: 20px;
+    transition: background-color 0.4s, color 0.4s;
+  }
+  h1 {
+    text-align: center;
+    margin-bottom: 0;
+  }
+  #clockBox {
+    background: #fff3e0;
+    padding: 15px 25px;
+    margin: 20px auto;
+    max-width: 350px;
+    border-radius: 15px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+    font-size: 1.2rem;
+    text-align: center;
+    user-select: none;
+  }
+  #clockBox span.emoji {
+    font-size: 2rem;
+    display: block;
+    margin-bottom: 5px;
+  }
+  #nightToggle {
+    display: block;
+    margin: 10px auto 30px auto;
+    padding: 10px 20px;
+    font-size: 1rem;
+    border: none;
+    border-radius: 30px;
+    background: #ff6f91;
+    color: white;
+    cursor: pointer;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+    transition: background 0.3s ease;
+  }
+  #nightToggle:hover {
+    background: #ff3d68;
+  }
+
+  table {
+    width: 100%;
+    max-width: 600px;
+    margin: 0 auto 40px auto;
+    border-collapse: separate;
+    border-spacing: 0 10px;
+  }
+  th, td {
+    text-align: right;
+    padding: 10px 15px;
+    vertical-align: top;
+    font-size: 1rem;
+  }
+  th {
+    background: #ff6f91;
+    color: white;
+    font-weight: 700;
+    border-radius: 12px 12px 0 0;
+    user-select: none;
+  }
+  td.time {
+    background: #ffe4e1;
+    width: 90px;
+    font-weight: 600;
+    border-radius: 10px 0 0 10px;
+  }
+  td.taskCell {
+    background: white;
+    border-radius: 0 10px 10px 0;
+  }
+
+  .taskInput {
+    width: 100%;
+    font-size: 1rem;
+    padding: 8px 10px;
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    outline: none;
+    box-sizing: border-box;
+    transition: border-color 0.3s;
+  }
+  .taskInput:focus {
+    border-color: #ff6f91;
+  }
+
+  ul.taskList {
+    list-style: none;
+    margin: 5px 0 0 0;
+    padding: 0;
+  }
+  ul.taskList li {
+    display: flex;
+    align-items: center;
+    background: #ffe4e1;
+    margin-bottom: 6px;
+    padding: 6px 10px;
+    border-radius: 6px;
+  }
+  ul.taskList li.completed {
+    text-decoration: line-through;
+    opacity: 0.6;
+  }
+  ul.taskList li input[type="checkbox"] {
+    margin-left: 10px;
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+  }
+
+  /* الوضع الليلي */
+  body.night {
+    background: linear-gradient(135deg, #2c3e50 0%, #4ca1af 100%);
+    color: #ddd;
+  }
+  body.night th {
+    background: #2980b9;
+    color: #eef6f9;
+  }
+  body.night td.time {
+    background: #34495e;
+    color: #bdc3c7;
+  }
+  body.night td.taskCell {
+    background: #2c3e50;
+  }
+  body.night .taskInput {
+    background: #34495e;
+    border-color: #5dade2;
+    color: #ecf0f1;
+  }
+  body.night .taskInput:focus {
+    border-color: #85c1e9;
+  }
+  body.night ul.taskList li {
+    background: #34495e;
+  }
+  body.night ul.taskList li.completed {
+    color: #95a5a6;
+  }
+
+  /* آية وحكمة */
+  #cornerBox {
+    position: fixed;
+    top: 15px;
+    left: 15px;
+    background: rgba(255,255,255,0.8);
+    border-radius: 12px;
+    padding: 12px 16px;
+    max-width: 260px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.15);
+    font-size: 0.9rem;
+    color: #444;
+    user-select: none;
+    text-align: right;
+    line-height: 1.4;
+  }
+  body.night #cornerBox {
+    background: rgba(44, 62, 80, 0.8);
+    color: #ccc;
+  }
+
+</style>
+</head>
+<body>
+
+<h1>📅 منظم يومي مبدع</h1>
+
+<div id="clockBox" title="الوقت والتاريخ">
+  <span class="emoji">⏰</span>
+  <div id="timeDisplay">--:--:--</div>
+  <div id="dateDisplay">-- -- ----</div>
+  <div id="dayDisplay">----</div>
+</div>
+
+<button id="nightToggle" title="تبديل الوضع الليلي">وضع ليلي 🌙</button>
+
+<table aria-label="جدول اليوم">
+  <thead>
+    <tr>
+      <th>الساعة</th>
+      <th>المهام</th>
+    </tr>
+  </thead>
+  <tbody id="scheduleBody">
+    <!-- الصفوف تتولد تلقائياً بالجاڤا -->
+  </tbody>
+</table>
+
+<div id="cornerBox">
+  💡 <strong>حكمة اليوم:</strong><br>
+  من جد وجد، ومن سار على الدرب وصل.<br><br>
+  📖 <strong>الآية:</strong><br>
+  ﴿ وقل رب زدني علما ﴾ [طه: 114]
+</div>
+
+<script>
+  // إعداد الأوقات (6 صباحًا حتى 11 صباحًا)
+  const startHour = 6;
+  const endHour = 11;
+
+  const scheduleBody = document.getElementById('scheduleBody');
+
+  // تحميل المهام من localStorage أو فارغة
+  let tasks = JSON.parse(localStorage.getItem('tasks')) || {};
+
+  // تخزين اليوم الحالي للمقارنة
+  const todayKey = new Date().toISOString().slice(0,10);
+
+  // إذا اليوم مختلف عن اليوم المحفوظ، نمسح المهام (يوم جديد)
+  const savedDate = localStorage.getItem('tasksDate');
+  if(savedDate !== todayKey){
+    tasks = {};
+    localStorage.setItem('tasksDate', todayKey);
+    localStorage.setItem('tasks', JSON.stringify(tasks));
+  }
+
+  // توليد جدول الساعات
+  function hourTo12(hour){
+    const ampm = hour >= 12 ? 'م' : 'ص';
+    let h = hour % 12;
+    if(h === 0) h = 12;
+    return h + ':00 ' + ampm;
+  }
+
+  function createRow(hour) {
+    const tr = document.createElement('tr');
+
+    // الخانة الساعة
+    const tdTime = document.createElement('td');
+    tdTime.classList.add('time');
+    tdTime.textContent = hourTo12(hour);
+    tr.appendChild(tdTime);
+
+    // خانة المهام
+    const tdTasks = document.createElement('td');
+    tdTasks.classList.add('taskCell');
+
+    // صندوق إدخال المهمة الجديدة
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.placeholder = "أضف مهمة واضغط Enter";
+    input.className = 'taskInput';
+
+    // قائمة المهام (ul)
+    const ul = document.createElement('ul');
+    ul.className = 'taskList';
+
+    // تحميل المهام من الذاكرة المحلية للساعه هذه إذا موجودة
+    if(tasks[hour]){
+      tasks[hour].forEach((task) => {
+        const li = createTaskItem(task.text, task.done);
+        ul.appendChild(li);
+      });
+    }
+
+    // حدث إضافة مهمة جديدة بالضغط على Enter
+    input.addEventListener('keydown', function(e){
+      if(e.key === 'Enter' && this.value.trim() !== '') {
+        const taskText = this.value.trim();
+        const li = createTaskItem(taskText, false);
+        ul.appendChild(li);
+
+        // تخزين المهمة
+        if(!tasks[hour]) tasks[hour] = [];
+        tasks[hour].push({text: taskText, done: false});
+        saveTasks();
+
+        this.value = '';
+      }
+    });
+
+    tdTasks.appendChild(input);
+    tdTasks.appendChild(ul);
+    tr.appendChild(tdTasks);
+
+    return tr;
+  }
+
+  // إنشاء عنصر المهمة (li)
+  function createTaskItem(text, done) {
+    const li = document.createElement('li');
+    li.textContent = text;
+
+    if(done) li.classList.add('completed');
+
+    // مربع تحديد المهمة
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.checked = done;
+    checkbox.title = done ? 'مكتملة' : 'غير مكتملة';
+
+    // عند تغيير حالة المهمة
+    checkbox.addEventListener('change', () => {
+      li.classList.toggle('completed');
+      updateTaskStatus(li.textContent, checkbox.checked);
+      saveTasks();
+    });
+
+    li.appendChild(checkbox);
+    return li;
+  }
+
+  // تحديث حالة المهمة داخل الذاكرة المحلية
+  function updateTaskStatus(text, done) {
+    for(let hour in tasks){
+      const arr = tasks[hour];
+      for(let i=0; i < arr.length; i++){
+        if(arr[i].text === text){
+          arr[i].done = done;
+          return;
+        }
+      }
+    }
+  }
+
+  // حفظ المهام في localStorage
+  function saveTasks() {
+    localStorage.setItem('tasks', JSON.stringify(tasks));
+    localStorage.setItem('tasksDate', todayKey);
+  }
+
+  // توليد كل صفوف الجدول
+  for(let h = startHour; h <= endHour; h++){
+    scheduleBody.appendChild(createRow(h));
+  }
+
+  // تحديث الوقت والتاريخ والايام
+  const timeDisplay = document.getElementById('timeDisplay');
+  const dateDisplay = document.getElementById('dateDisplay');
+  const dayDisplay = document.getElementById('dayDisplay');
+  const emojiClock = "⏰", emojiCalendar = "📅", emojiDay = "📆";
+
+  function updateClock(){
+    const now = new Date();
+    // الوقت
+    timeDisplay.textContent = now.toLocaleTimeString('ar-EG');
+    // التاريخ
+    dateDisplay.textContent = now.toLocaleDateString('ar-EG', {day:'numeric', month:'long', year:'numeric'});
+    // اليوم
+    dayDisplay.textContent = now.toLocaleDateString('ar-EG', {weekday:'long'});
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  // الوضع الليلي
+  const nightToggle = document.getElementById('nightToggle');
+  nightToggle.addEventListener('click', () => {
+    document.body.classList.toggle('night');
+  });
+</script>
+</body>
+</html>
